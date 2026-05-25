@@ -235,46 +235,46 @@ void initState() {
 
   // ── Build flutter_map markers ─────────────────────────────────────────────
 
-  List<Marker> _buildMarkers(
-    List<AircraftInfo> aircraft,
-    AircraftInfo? selected,
-    void Function(AircraftInfo) onTap,
-  ) {
-    if (_planeImage == null) return [];
+  // List<Marker> _buildMarkers(
+  //   List<AircraftInfo> aircraft,
+  //   AircraftInfo? selected,
+  //   void Function(AircraftInfo) onTap,
+  // ) {
+  //   if (_planeImage == null) return [];
 
-    return [
-      for (final a in aircraft)
-        Marker(
-          point: LatLng(
-            a.aircraftPosition.latitude,
-            a.aircraftPosition.longitude,
-          ),
-          width: selected?.macAddress == a.macAddress ? 70 : 60,
-          height: selected?.macAddress == a.macAddress ? 70 : 60,
-          alignment: Alignment.center,
-          child: GestureDetector(
-            onTap: () => onTap(a),
-            child: _AircraftMarkerWidget(
-              image: selected?.macAddress == a.macAddress
-                  ? _planeImageSelected!
-                  : _planeImage!,
-              size: selected?.macAddress == a.macAddress ? 70 : 60,
-              label: a.serialNumber,
-              showLabel: false,
-            ),
-          ),
-        ),
-    ];
-  }
+  //   return [
+  //     for (final a in aircraft)
+  //       Marker(
+  //         point: LatLng(
+  //           a.aircraftPosition.latitude,
+  //           a.aircraftPosition.longitude,
+  //         ),
+  //         width: selected?.macAddress == a.macAddress ? 70 : 60,
+  //         height: selected?.macAddress == a.macAddress ? 70 : 60,
+  //         alignment: Alignment.center,
+  //         child: GestureDetector(
+  //           onTap: () => onTap(a),
+  //           child: _AircraftMarkerWidget(
+  //             image: selected?.macAddress == a.macAddress
+  //                 ? _planeImageSelected!
+  //                 : _planeImage!,
+  //             size: selected?.macAddress == a.macAddress ? 70 : 60,
+  //             label: a.serialNumber,
+  //             showLabel: false,
+  //           ),
+  //         ),
+  //       ),
+  //   ];
+  // }
 
-  // ── Animate map to aircraft ───────────────────────────────────────────────
+  // // ── Animate map to aircraft ───────────────────────────────────────────────
 
-  void _moveTo(AircraftInfo a) {
-    _mapController.move(
-      LatLng(a.aircraftPosition.latitude, a.aircraftPosition.longitude),
-      15.5,
-    );
-  }
+  // void _moveTo(AircraftInfo a) {
+  //   _mapController.move(
+  //     LatLng(a.aircraftPosition.latitude, a.aircraftPosition.longitude),
+  //     15.5,
+  //   );
+  // }
 
   // ── Build ─────────────────────────────────────────────────────────────────
 
@@ -282,11 +282,11 @@ void initState() {
   Widget build(BuildContext context) {
     final provider = context.watch<AircraftProvider>();
 
-    if (provider.selectedAircraft != null) {
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _moveTo(provider.selectedAircraft!),
-      );
-    }
+    // if (provider.selectedAircraft != null) {
+    //   WidgetsBinding.instance.addPostFrameCallback(
+    //     (_) => _moveTo(provider.selectedAircraft!),
+    //   );
+    // }
 
     return Stack(
       children: [
@@ -312,12 +312,48 @@ void initState() {
 
             // Aircraft markers
             MarkerLayer(
-              markers: _buildMarkers(
-                provider.activeAircraft,
-                provider.selectedAircraft,
-                provider.selectAircraft,
-              ),
+
+  markers: provider.activeAircraft.map((plane) {
+
+    return Marker(
+
+      point: LatLng(
+        plane.latitude,
+        plane.longitude,
+      ),
+
+      width: 80,
+      height: 80,
+
+      child: GestureDetector(
+
+        onTap: () {
+          provider.selectAircraft(plane);
+        },
+
+        child: Transform.rotate(
+
+          angle:
+              plane.headingDeg * 3.1415926535 / 180,
+
+          child: Container(
+
+            decoration: BoxDecoration(
+              color: Colors.cyan.withOpacity(0.15),
+              shape: BoxShape.circle,
             ),
+
+            child: const Icon(
+              Icons.airplanemode_active,
+              color: Colors.cyanAccent,
+              size: 34,
+            ),
+          ),
+        ),
+      ),
+    );
+  }).toList(),
+),
 
             // OSM attribution (required by OSM tile policy)
             RichAttributionWidget(

@@ -42,7 +42,7 @@ class AircraftProvider extends ChangeNotifier {
         // ✅ keep selected aircraft updated
         if (_selectedAircraft != null) {
           _selectedAircraft = _activeAircraft.firstWhere(
-            (a) => a.macAddress == _selectedAircraft!.macAddress,
+            (a) => a.icao == _selectedAircraft!.icao,
             orElse: () => _selectedAircraft!,
           );
         }

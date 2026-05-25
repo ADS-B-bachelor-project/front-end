@@ -52,8 +52,6 @@ class _WideLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.watch<AircraftProvider>();
 
-     print("Aircraft count: ${provider.activeAircraft.length}");
-
     return Stack(
       children: [
         // Full-screen map
@@ -98,13 +96,13 @@ class _NarrowLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.watch<AircraftProvider>();
 
-    print("Aircraft count: ${provider.activeAircraft.length}");
-
     return Stack(
       children: [
         const Positioned.fill(child: MapView()),
         const CydBadge(),
         if (provider.isLoading) const _LoadingOverlay(),
+
+        const _MobileSheetTrigger(),
       ],
     );
   }
