@@ -79,3 +79,75 @@ class AppTheme {
         fontFamily: 'Roboto',
       );
 }
+
+
+// lib/utils/app_theme.dar
+
+class AppTheme2 {
+  AppTheme2._();
+
+  // ── Dark palette ───────────────────────────────────────────────────────────
+  static const Color bg          = Color(0xFF0D1117);   // deep dark
+  static const Color surface     = Color(0xFF161B22);   // card bg
+  static const Color surfaceAlt  = Color(0xFF21262D);   // row alt
+  static const Color border      = Color(0xFF30363D);
+  static const Color primary     = Color(0xFF58A6FF);   // blue accent
+  static const Color success     = Color(0xFF3FB950);   // green
+  static const Color warning     = Color(0xFFD29922);   // amber
+  static const Color danger      = Color(0xFFF85149);   // red
+  static const Color textPrimary = Color(0xFFE6EDF3);
+  static const Color textSecond  = Color(0xFF8B949E);
+  static const Color textMuted   = Color(0xFF484F58);
+
+  // Message type tag colours
+  static Color tagColor(String msgType) {
+    switch (msgType.toUpperCase()) {
+      // case 'AIRBORNE_POSITION': return const Color(0xFF1F6FEB);
+      // case 'AIRBORNE_VELOCITY': return const Color(0xFF388BFD);
+      // case 'IDENTIFICATION':    return const Color(0xFF2EA043);
+      // case 'SURFACE_POSITION':  return const Color(0xFF9E6A03);
+      // case 'OPERATIONAL_STATUS':return const Color(0xFF6E40C9);
+      // case 'MESSAGETYPE':return const Color.fromARGB(255, 16, 168, 210);
+      default:                  return const Color(0xFF484F58);
+    }
+  }
+
+  static ThemeData get themeData => ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.dark,
+    scaffoldBackgroundColor: bg,
+    colorScheme: const ColorScheme.dark(
+      surface: surface,
+      primary: primary,
+      error: danger,
+    ),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: surface,
+      foregroundColor: textPrimary,
+      elevation: 0,
+      centerTitle: false,
+      titleTextStyle: TextStyle(
+        color: textPrimary,
+        fontSize: 17,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+    cardTheme: CardThemeData(
+      color: surface,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: border, width: 1),
+      ),
+    ),
+    dividerTheme: const DividerThemeData(color: border, thickness: 1, space: 0),
+    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+      backgroundColor: surface,
+      selectedItemColor: primary,
+      unselectedItemColor: textSecond,
+      type: BottomNavigationBarType.fixed,
+      elevation: 0,
+    ),
+  );
+}

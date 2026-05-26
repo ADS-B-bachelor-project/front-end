@@ -10,7 +10,7 @@ class AirplaneMarker extends StatelessWidget {
 
   const AirplaneMarker({
     super.key,
-    this.size = 48,
+    this.size = 4008,
     this.color = const Color(0xFF424242),
   });
 

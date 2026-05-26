@@ -20,6 +20,7 @@ class AircraftProvider extends ChangeNotifier {
   bool _isPanelOpen = false;
 
   StreamSubscription<List<AircraftInfo>>? _subscription;
+  Timer? _loadingTimeout;
 
   // ── Getters ───────────────────────────────────────
   LoadingState get loadingState => _loadingState;
@@ -35,6 +36,14 @@ class AircraftProvider extends ChangeNotifier {
   void initialize() {
     _setLoading();
 
+    _loadingTimeout?.cancel();
+    _loadingTimeout = Timer(const Duration(seconds: 2), () {
+      if (_loadingState == LoadingState.loading) {
+        _loadingState = LoadingState.loaded;
+        notifyListeners();
+      }
+    });
+
     _subscription = _service.streamActiveAircraft().listen(
       (data) {
         _activeAircraft = data;
@@ -48,11 +57,13 @@ class AircraftProvider extends ChangeNotifier {
         }
 
         _loadingState = LoadingState.loaded;
+        _loadingTimeout?.cancel();
         notifyListeners();
       },
       onError: (e) {
         _loadingState = LoadingState.error;
         _errorMessage = e.toString();
+        _loadingTimeout?.cancel();
         notifyListeners();
       },
     );
@@ -80,6 +91,7 @@ class AircraftProvider extends ChangeNotifier {
   // ── CLEANUP ───────────────────────────────────────
   @override
   void dispose() {
+    _loadingTimeout?.cancel();
     _subscription?.cancel(); // 🔴 VERY IMPORTANT
     super.dispose();
   }

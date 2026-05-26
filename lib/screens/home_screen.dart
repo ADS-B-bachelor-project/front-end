@@ -17,13 +17,14 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   @override
-void initState() {
-  super.initState();
+  void initState() {
+    super.initState();
 
-  Future.microtask(() {
-    context.read<AircraftProvider>().initialize();
-  });
-}
+    Future.microtask(() {
+      if (!mounted) return;
+      context.read<AircraftProvider>().initialize();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +35,7 @@ void initState() {
           final isWide = constraints.maxWidth >= 700;
           return isWide
               ? _WideLayout(panelWidth: AppTheme.panelWidth)
-              : const _NarrowLayout();
+              : _NarrowLayout();
         },
       ),
     );
@@ -75,7 +76,7 @@ class _WideLayout extends StatelessWidget {
           top: 8,
           bottom: 8,
           width: panelWidth,
-          child: const AircraftDetailPanel(),
+          child: AircraftDetailPanel(scrollController: ScrollController(),),
         ),
 
         // Floating "tap an aircraft" hint when panel is closed
@@ -89,55 +90,96 @@ class _WideLayout extends StatelessWidget {
 // ── Narrow layout (mobile) ─────────────────────────────────────────────────
 // Panel slides up from the bottom as a modal sheet.
 
-class _NarrowLayout extends StatelessWidget {
+// ── Narrow layout (mobile) ─────────────────────────────────────────────────
+// Completely optimized: listener is part of layout lifecycle, removing the 
+// invisible widget that was breaking Stack constraints.
+class _NarrowLayout extends StatefulWidget {
   const _NarrowLayout();
 
   @override
-  Widget build(BuildContext context) {
-    final provider = context.watch<AircraftProvider>();
-
-    return Stack(
-      children: [
-        const Positioned.fill(child: MapView()),
-        const CydBadge(),
-        if (provider.isLoading) const _LoadingOverlay(),
-
-        const _MobileSheetTrigger(),
-      ],
-    );
-  }
+  State<_NarrowLayout> createState() => _NarrowLayoutState();
 }
 
-// Trigger bottom sheet from mobile provider changes.
-class _MobileSheetTrigger extends StatelessWidget {
-  const _MobileSheetTrigger();
+class _NarrowLayoutState extends State<_NarrowLayout> {
+  bool _isSheetOpen = false;
+  late AircraftProvider _provider;
+
+  @override
+  void initState() {
+    super.initState();
+    _provider = context.read<AircraftProvider>();
+    _provider.addListener(_onProviderChanged);
+  }
+
+  @override
+  void dispose() {
+    _provider.removeListener(_onProviderChanged);
+    super.dispose();
+  }
+
+  void _onProviderChanged() {
+    if (!mounted) return;
+
+    if (_provider.isPanelOpen &&
+        _provider.selectedAircraft != null &&
+        !_isSheetOpen) {
+      
+      _isSheetOpen = true;
+
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+
+        await showModalBottomSheet(
+          context: context,
+          useRootNavigator: true,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (_) {
+            return DraggableScrollableSheet(
+              initialChildSize: 0.65,
+              minChildSize: 0.3,
+              maxChildSize: 0.92,
+              builder: (_, scrollController) {
+                return AircraftDetailPanel(
+                  scrollController: scrollController,
+                );
+              },
+            );
+          },
+        );
+
+        if (!mounted) return;
+        
+        // Reset state after bottom sheet is dismissed by user
+        context.read<AircraftProvider>().closePanel();
+        _isSheetOpen = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Watch only isPanelOpen to avoid unnecessary rebuilds.
-    final isOpen = context.select<AircraftProvider, bool>(
-      (p) => p.isPanelOpen,
+    final errorMessage = context.select<AircraftProvider, String?>(
+      (p) => p.errorMessage,
+    );
+    final selected = context.select<AircraftProvider, dynamic>(
+      (p) => p.selectedAircraft,
     );
 
-    if (!isOpen) return const SizedBox.shrink();
-
-    // Programmatically show modal sheet.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (_) => DraggableScrollableSheet(
-          initialChildSize: 0.65,
-          minChildSize: 0.3,
-          maxChildSize: 0.92,
-          builder: (_, scrollController) =>
-              const AircraftDetailPanel(),
-        ),
-      );
-    });
-
-    return const SizedBox.shrink();
+    return Stack(
+      children: [
+        // Map consumes 100% of the constraints properly now
+        const MapView(),
+        
+        const CydBadge(),
+        
+        if (errorMessage != null)
+          _ErrorBanner(message: errorMessage),
+          
+        if (selected == null && errorMessage == null)
+          const _TapHint(),
+      ],
+    );
   }
 }
 
@@ -148,17 +190,16 @@ class _LoadingOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Positioned.fill(
-      child: Container(
-        color: Colors.black26,
-        child: const Center(
-          child: CircularProgressIndicator(color: AppTheme.primary),
+    return Container(
+      color: Colors.black26,
+      child: const Center(
+        child: CircularProgressIndicator(
+          color: AppTheme.danger,
         ),
       ),
     );
   }
 }
-
 class _ErrorBanner extends StatelessWidget {
   final String message;
   const _ErrorBanner({required this.message});

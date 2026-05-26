@@ -7,11 +7,11 @@
 
 import 'dart:async';
 import 'dart:ui' as ui;
+import 'package:adsb_tracker/screens/aircraft_list_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
-import '../models/aircraft_model.dart';
 import '../providers/aircraft_provider.dart';
 import '../utils/app_theme.dart';
 
@@ -312,42 +312,25 @@ void initState() {
 
             // Aircraft markers
             MarkerLayer(
-
-  markers: provider.activeAircraft.map((plane) {
+  markers: provider.activeAircraft
+      .where((plane) => plane.hasPosition && plane.crcValid == true)
+      .map((plane) {
+    final lat = plane.latitude!;
+    final lon = plane.longitude!;
+    final heading = plane.headingDeg ?? 0;
 
     return Marker(
-
-      point: LatLng(
-        plane.latitude,
-        plane.longitude,
-      ),
-
+      point: LatLng(lat, lon),
       width: 80,
       height: 80,
-
       child: GestureDetector(
-
-        onTap: () {
-          provider.selectAircraft(plane);
-        },
-
+        onTap: () => provider.selectAircraft(plane),
         child: Transform.rotate(
-
-          angle:
-              plane.headingDeg * 3.1415926535 / 180,
-
-          child: Container(
-
-            decoration: BoxDecoration(
-              color: Colors.cyan.withOpacity(0.15),
-              shape: BoxShape.circle,
-            ),
-
-            child: const Icon(
-              Icons.airplanemode_active,
-              color: Colors.cyanAccent,
-              size: 34,
-            ),
+          angle: heading * 3.1415926535 / 180,
+          child: const Icon(
+            Icons.airplanemode_active,
+            color: Colors.cyanAccent,
+            size: 34,
           ),
         ),
       ),
@@ -521,36 +504,45 @@ class CydBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Positioned(
-      top: 12,
+      top: MediaQuery.of(context).size.height * 0.03,
       right: 12,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1A1A2E),
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.35),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.flight, color: Colors.white, size: 15),
-            SizedBox(width: 6),
-            Text(
-              'ADS-B',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.4,
+      child: GestureDetector(
+        onTap: () {
+          final provider =
+        context.read<AircraftProvider>();
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const AircraftListScreen()),
+          );
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1A1A2E),
+            borderRadius: BorderRadius.circular(8),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.35),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
               ),
-            ),
-          ],
+            ],
+          ),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.flight, color: Colors.white, size: 15),
+              SizedBox(width: 6),
+              Text(
+                'ADS-B',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.4,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

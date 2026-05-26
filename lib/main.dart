@@ -6,6 +6,7 @@ import 'package:adsb_tracker/providers/aircraft_provider.dart';
 import 'package:adsb_tracker/screens/home_screen.dart';
 import 'package:adsb_tracker/screens/test.dart';
 import 'package:adsb_tracker/utils/app_theme.dart';
+import 'package:device_preview/device_preview.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -17,7 +18,9 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  runApp(const AdsbTrackerApp());
+  runApp(DevicePreview(
+    enabled: true,
+    builder: (context) => const AdsbTrackerApp()));
 }
 
 class AdsbTrackerApp extends StatelessWidget {
